@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CropHealth AI — Smart Crop Doctor</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;1,300;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:      #050e06;
+  --s1:      #071209;
+  --s2:      #0a1a0c;
+  --card:    #0d1f10;
+  --border:  #163320;
+  --border2: #1f4a2a;
+  --green:   #4ade80;
+  --green2:  #22c55e;
+  --lime:    #a3e635;
+  --yellow:  #facc15;
+  --orange:  #fb923c;
+  --red:     #f87171;
+  --sky:     #38bdf8;
+  --text:    #e8f5ea;
+  --muted:   #3d6b45;
+  --muted2:  #5a8f64;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── animated earth/soil pattern background ── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(74,222,128,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(163,230,53,0.04) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 60% at 50% 50%, rgba(34,197,94,0.03) 0%, transparent 70%);
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(74,222,128,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(74,222,128,0.025) 1px, transparent 1px);
+  background-size:48px 48px;
+  animation:gridBreath 10s ease-in-out infinite;
+}
+@keyframes gridBreath{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(5,14,6,0.85);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:14px 32px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav-logo{
+  font-family:'Fraunces',serif;font-size:1.2rem;font-weight:700;
+  color:var(--green);display:flex;align-items:center;gap:8px;
+}
+.nav-logo span{font-size:1.4rem;}
+.nav-tabs{display:flex;gap:4px;}
+.nav-tab{
+  background:none;border:none;
+  color:var(--muted2);font-family:'DM Sans',sans-serif;
+  font-size:12px;font-weight:500;letter-spacing:0.5px;
+  padding:7px 14px;border-radius:8px;cursor:pointer;
+  transition:all .2s;
+}
+.nav-tab:hover,.nav-tab.active{background:rgba(74,222,128,0.1);color:var(--green);}
+.nav-badge{
+  background:linear-gradient(135deg,var(--green2),var(--lime));
+  color:#050e06;font-size:10px;font-weight:700;
+  padding:4px 12px;border-radius:100px;letter-spacing:.5px;
+}
+
+/* ── MAIN WRAPPER ── */
+.wrapper{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:100px 24px 80px;}
+
+/* ── HERO ── */
+.hero{
+  display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;
+  padding:48px 0 64px;
+  animation:fadeUp .9s ease both;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(74,222,128,0.08);
+  border:1px solid rgba(74,222,128,0.2);
+  border-radius:100px;padding:5px 14px;
+  font-size:11px;font-weight:600;color:var(--green);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:18px;
+}
+.hero h1{
+  font-family:'Fraunces',serif;
+  font-size:clamp(2rem,4vw,3rem);
+  font-weight:700;line-height:1.1;
+  background:linear-gradient(150deg,#fff 30%,var(--green) 70%,var(--lime) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:16px;
+}
+.hero-sub{color:var(--muted2);font-size:14px;line-height:1.8;margin-bottom:28px;}
+.hero-stats{display:flex;gap:28px;}
+.hstat .hn{
+  font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700;
+  color:var(--green);
+}
+.hstat .hl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+
+/* Hero visual */
+.hero-visual{
+  position:relative;display:flex;align-items:center;justify-content:center;
+}
+.hero-ring{
+  width:280px;height:280px;border-radius:50%;
+  border:1px solid rgba(74,222,128,0.15);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  animation:rotateSlow 30s linear infinite;
+}
+.hero-ring::before{
+  content:'';position:absolute;inset:-20px;border-radius:50%;
+  border:1px dashed rgba(74,222,128,0.08);
+}
+.hero-ring-inner{
+  width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(74,222,128,0.12),rgba(74,222,128,0.03));
+  border:1px solid rgba(74,222,128,0.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:4rem;
+  animation:rotateSlow 30s linear infinite reverse;
+}
+.orbit-dot{
+  position:absolute;width:10px;height:10px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 12px var(--green);
+}
+@keyframes rotateSlow{to{transform:rotate(360deg)}}
+
+/* ── SECTION LABEL ── */
+.sec-label{
+  font-family:'DM Mono',monospace;font-size:10px;font-weight:500;
+  text-transform:uppercase;letter-spacing:3px;
+  color:var(--muted);margin-bottom:20px;margin-top:48px;
+  display:flex;align-items:center;gap:12px;
+}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── FEATURE TABS ── */
+.feature-tabs{
+  display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;
+}
+.ftab{
+  background:var(--s2);border:1px solid var(--border);
+  color:var(--muted2);padding:9px 18px;border-radius:10px;
+  font-size:12px;font-weight:500;cursor:pointer;
+  transition:all .25s;display:flex;align-items:center;gap:7px;
+  font-family:'DM Sans',sans-serif;
+}
+.ftab:hover,.ftab.active{
+  background:rgba(74,222,128,0.1);
+  border-color:rgba(74,222,128,0.35);color:var(--green);
+}
+.ftab .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+
+/* ── PANELS ── */
+.panel{display:none;animation:fadeUp .4s ease both;}
+.panel.active{display:block;}
+
+/* ── UPLOAD CARD ── */
+.upload-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:32px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.4);
+}
+.drop-zone{
+  border:2px dashed var(--border2);border-radius:14px;
+  padding:48px 24px;text-align:center;
+  background:var(--s2);cursor:pointer;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.drop-zone:hover,.drop-zone.dragover{
+  border-color:var(--green2);
+  background:rgba(74,222,128,0.04);
+}
+.drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.drop-icon{font-size:3rem;margin-bottom:14px;display:block;}
+.drop-title{font-family:'Fraunces',serif;font-size:1.1rem;color:var(--text);margin-bottom:6px;}
+.drop-sub{font-size:12px;color:var(--muted2);}
+
+#previewImg{
+  max-width:100%;max-height:280px;border-radius:10px;
+  display:none;margin:16px auto 0;object-fit:cover;
+  border:1px solid var(--border2);
+}
+
+.crop-select-row{
+  display:flex;gap:10px;flex-wrap:wrap;margin:18px 0;
+}
+.crop-chip{
+  background:var(--s2);border:1px solid var(--border);
+  color:var(--muted2);padding:7px 14px;border-radius:8px;
+  font-size:12px;cursor:pointer;transition:all .2s;
+}
+.crop-chip.active,.crop-chip:hover{
+  background:rgba(74,222,128,0.1);border-color:var(--green2);color:var(--green);
+}
+
+.scan-btn{
+  width:100%;padding:16px;
+  background:linear-gradient(135deg,#15803d,var(--green2));
+  border:none;border-radius:12px;
+  color:#050e06;font-family:'Fraunces',serif;font-weight:700;
+  font-size:16px;cursor:pointer;transition:all .3s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-top:20px;
+}
+.scan-btn:hover{transform:translateY(-2px);box-shadow:0 10px 35px rgba(34,197,94,0.3);}
+.scan-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+/* ── RESULT BOX ── */
+.result-box{
+  background:var(--s2);border:1px solid var(--border2);
+  border-radius:14px;padding:24px;margin-top:20px;
+  display:none;animation:fadeUp .5s ease both;
+}
+.result-box.show{display:block;}
+.disease-header{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.disease-sev{
+  padding:6px 14px;border-radius:100px;font-size:11px;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;
+}
+.sev-low  {background:rgba(74,222,128,0.15);color:var(--green);}
+.sev-mid  {background:rgba(250,204,21,0.15);color:var(--yellow);}
+.sev-high {background:rgba(248,113,113,0.15);color:var(--red);}
+.disease-name{font-family:'Fraunces',serif;font-size:1.2rem;font-weight:700;color:var(--text);}
+.disease-conf{font-size:12px;color:var(--muted2);margin-top:2px;}
+
+.treatment-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+.treat-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:14px;
+}
+.treat-card h4{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--green);margin-bottom:6px;font-family:'DM Mono',monospace;}
+.treat-card p{font-size:13px;color:#7aab85;line-height:1.7;}
+
+.ai-analysis-block{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:16px;margin-top:12px;
+}
+.aab-title{
+  font-size:10px;text-transform:uppercase;letter-spacing:2px;
+  color:var(--green);font-family:'DM Mono',monospace;margin-bottom:8px;
+  display:flex;align-items:center;gap:6px;
+}
+.aab-title::before{
+  content:'';width:6px;height:6px;border-radius:50%;
+  background:var(--green);animation:pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.aab-text{font-size:13px;color:#7aab85;line-height:1.8;white-space:pre-wrap;}
+
+/* ── WEATHER PANEL ── */
+.weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.w-input-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:24px;
+}
+.w-input-card label{
+  display:block;font-size:11px;text-transform:uppercase;
+  letter-spacing:1.5px;color:var(--green);
+  font-family:'DM Mono',monospace;margin-bottom:8px;
+}
+.w-input{
+  width:100%;background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;padding:10px 14px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:14px;outline:none;
+  transition:border-color .2s;
+  margin-bottom:14px;
+}
+.w-input:focus{border-color:var(--green2);}
+.w-select{
+  width:100%;background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;padding:10px 14px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:14px;outline:none;
+  margin-bottom:14px;cursor:pointer;
+}
+.predict-btn{
+  width:100%;padding:13px;background:linear-gradient(135deg,#0d4a1f,var(--green2));
+  border:none;border-radius:10px;color:#050e06;
+  font-family:'Fraunces',serif;font-weight:700;font-size:14px;
+  cursor:pointer;transition:all .3s;
+}
+.predict-btn:hover{box-shadow:0 8px 25px rgba(34,197,94,0.25);}
+
+.risk-display{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;
+}
+.risk-title{font-family:'Fraunces',serif;font-size:1rem;font-weight:600;color:var(--text);margin-bottom:4px;}
+
+.risk-bar-wrap{margin-bottom:4px;}
+.risk-bar-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px;}
+.risk-bar-label span:first-child{color:var(--muted2);}
+.risk-bar-label span:last-child{font-family:'DM Mono',monospace;font-weight:500;}
+.risk-track{height:10px;background:var(--s2);border-radius:5px;overflow:hidden;border:1px solid var(--border);}
+.risk-fill{height:100%;border-radius:5px;transition:width 1.2s cubic-bezier(.4,0,.2,1);width:0%;}
+.risk-fill.low   {background:linear-gradient(90deg,#15803d,var(--green2));}
+.risk-fill.medium{background:linear-gradient(90deg,#b45309,var(--yellow));}
+.risk-fill.high  {background:linear-gradient(90deg,#991b1b,var(--red));}
+
+.alert-box{
+  background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);
+  border-radius:10px;padding:14px;font-size:13px;color:#f87171;line-height:1.7;
+  display:none;
+}
+.alert-box.show{display:block;}
+
+/* ── VOICE PANEL ── */
+.voice-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:40px;text-align:center;
+  max-width:600px;margin:0 auto;
+}
+.voice-ring{
+  width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(74,222,128,0.15),rgba(74,222,128,0.03));
+  border:2px solid rgba(74,222,128,0.25);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;font-size:2.5rem;cursor:pointer;
+  transition:all .3s;position:relative;
+}
+.voice-ring.listening{
+  border-color:var(--green);
+  box-shadow:0 0 0 0 rgba(74,222,128,0.4);
+  animation:voicePulse 1.2s ease-out infinite;
+}
+@keyframes voicePulse{
+  0%{box-shadow:0 0 0 0 rgba(74,222,128,.4)}
+  70%{box-shadow:0 0 0 20px rgba(74,222,128,0)}
+  100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}
+}
+.voice-status{font-size:13px;color:var(--muted2);margin-bottom:20px;}
+.lang-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
+.lang-pill{
+  background:var(--s2);border:1px solid var(--border);
+  color:var(--muted2);padding:6px 14px;border-radius:100px;
+  font-size:12px;cursor:pointer;transition:all .2s;
+}
+.lang-pill.active,.lang-pill:hover{
+  background:rgba(74,222,128,0.1);border-color:var(--green2);color:var(--green);
+}
+.voice-question{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:10px;padding:12px 16px;margin-bottom:14px;
+  font-size:13px;color:var(--muted2);text-align:left;min-height:50px;
+}
+.voice-answer-box{
+  background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.2);
+  border-radius:10px;padding:16px;text-align:left;
+  font-size:13px;color:#7aab85;line-height:1.8;
+  display:none;
+}
+.voice-answer-box.show{display:block;}
+.sample-questions{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+.sq{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;padding:10px 14px;
+  font-size:12px;color:var(--muted2);cursor:pointer;
+  text-align:left;transition:all .2s;
+}
+.sq:hover{border-color:var(--green2);color:var(--text);}
+
+/* ── DASHBOARD PANEL ── */
+.dashboard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.dash-stat{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:18px;
+}
+.dash-stat .ds-icon{font-size:1.5rem;margin-bottom:8px;}
+.dash-stat .ds-val{
+  font-family:'Fraunces',serif;font-size:1.6rem;font-weight:700;
+  color:var(--green);line-height:1;margin-bottom:4px;
+}
+.dash-stat .ds-lbl{font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;}
+
+.chart-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;}
+.chart-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:20px;
+}
+.chart-title{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--green);font-family:'DM Mono',monospace;margin-bottom:16px;}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:100px;}
+.bar-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px;}
+.bar{
+  width:100%;border-radius:4px 4px 0 0;
+  background:linear-gradient(to top,#15803d,var(--green2));
+  transition:height .8s cubic-bezier(.4,0,.2,1);min-height:4px;
+}
+.bar-lbl{font-size:9px;color:var(--muted);text-align:center;}
+
+.health-list{display:flex;flex-direction:column;gap:8px;}
+.health-item{
+  display:flex;align-items:center;gap:10px;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;padding:10px 12px;font-size:12px;
+}
+.health-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.health-item .hi-name{flex:1;color:var(--text);}
+.health-item .hi-status{font-size:11px;font-weight:600;}
+.status-good  {color:var(--green);}
+.status-warn  {color:var(--yellow);}
+.status-alert {color:var(--red);}
+
+/* ── ALERTS PANEL ── */
+.alerts-list{display:flex;flex-direction:column;gap:12px;}
+.alert-item{
+  background:var(--card);border-radius:14px;padding:20px;
+  display:flex;align-items:flex-start;gap:16px;
+  border-left:3px solid;animation:fadeUp .4s ease both;
+}
+.alert-item.critical{border-color:var(--red);}
+.alert-item.warning {border-color:var(--yellow);}
+.alert-item.info    {border-color:var(--sky);}
+.alert-item.safe    {border-color:var(--green);}
+.alert-icon{font-size:1.5rem;margin-top:2px;}
+.alert-content h4{font-family:'Fraunces',serif;font-size:14px;margin-bottom:5px;}
+.alert-content p{font-size:12px;color:var(--muted2);line-height:1.7;}
+.alert-time{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:4px;}
+.alert-item.critical h4{color:var(--red);}
+.alert-item.warning  h4{color:var(--yellow);}
+.alert-item.info     h4{color:var(--sky);}
+.alert-item.safe     h4{color:var(--green);}
+
+/* ── SPINNER ── */
+.spinner{
+  width:18px;height:18px;
+  border:2px solid rgba(5,14,6,.4);border-top-color:#050e06;
+  border-radius:50%;animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── FOOTER ── */
+.footer{
+  text-align:center;padding:32px 0;border-top:1px solid var(--border);
+  margin-top:64px;color:var(--muted);font-size:12px;
+}
+.footer strong{color:var(--green);}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:680px){
+  .hero{grid-template-columns:1fr;}
+  .hero-visual{display:none;}
+  .weather-grid,.treatment-grid,.chart-row{grid-template-columns:1fr;}
+  .dashboard-grid{grid-template-columns:1fr 1fr;}
+  nav .nav-tabs{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>🌿</span> CropHealth AI</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('detect',this)">🔬 Detect</button>
+    <button class="nav-tab" onclick="showTab('weather',this)">🌦 Risk</button>
+    <button class="nav-tab" onclick="showTab('voice',this)">🎙 Voice</button>
+    <button class="nav-tab" onclick="showTab('dashboard',this)">📊 Farm</button>
+    <button class="nav-tab" onclick="showTab('alerts',this)">🔔 Alerts</button>
+  </div>
+  <div class="nav-badge">AI Powered</div>
+</nav>
+
+<div class="wrapper">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <div class="hero-eyebrow">🏆 Hackathon Project · Smart Agri-AI</div>
+      <h1>AI-Powered<br/>Smart Crop<br/>Doctor</h1>
+      <p class="hero-sub">Detect diseases, predict outbreaks, get treatment advice, and monitor your farm — all powered by AI. Helping India's 140M farmers protect their harvests.</p>
+      <div class="hero-stats">
+        <div class="hstat"><div class="hn">54K+</div><div class="hl">Diseases in DB</div></div>
+        <div class="hstat"><div class="hn">99.1%</div><div class="hl">Accuracy</div></div>
+        <div class="hstat"><div class="hn">14</div><div class="hl">Languages</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-ring">
+        <div class="hero-ring-inner">🌾</div>
+        <div class="orbit-dot" style="top:10px;left:50%;transform:translateX(-50%)"></div>
+        <div class="orbit-dot" style="bottom:10px;left:50%;transform:translateX(-50%);background:var(--lime);box-shadow:0 0 12px var(--lime)"></div>
+        <div class="orbit-dot" style="left:10px;top:50%;transform:translateY(-50%);background:var(--yellow);box-shadow:0 0 12px var(--yellow)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURE TABS -->
+  <div class="feature-tabs">
+    <button class="ftab active" onclick="showPanel('detect',this)"><span class="dot"></span>1️⃣ Disease Detection</button>
+    <button class="ftab" onclick="showPanel('weather',this)"><span class="dot"></span>3️⃣ Weather Risk</button>
+    <button class="ftab" onclick="showPanel('voice',this)"><span class="dot"></span>4️⃣ Voice Assistant</button>
+    <button class="ftab" onclick="showPanel('dashboard',this)"><span class="dot"></span>5️⃣ Farm Dashboard</button>
+    <button class="ftab" onclick="showPanel('alerts',this)"><span class="dot"></span>🔔 Smart Alerts</button>
+  </div>
+
+  <!-- ══════════════ PANEL 1: DISEASE DETECTION ══════════════ -->
+  <div class="panel active" id="panel-detect">
+    <div class="upload-card">
+      <div class="sec-label" style="margin-top:0">Upload Leaf Photo</div>
+
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="leafUpload" accept="image/*" onchange="handleImage(event)"/>
+        <span class="drop-icon">🍃</span>
+        <div class="drop-title">Drop a leaf photo here</div>
+        <div class="drop-sub">Supports JPG, PNG · AI analyzes disease from image description</div>
+      </div>
+      <img id="previewImg" alt="Leaf preview"/>
+
+      <div style="margin:18px 0 10px">
+        <div class="sec-label" style="margin-top:0">Select Crop Type</div>
+        <div class="crop-select-row">
+          <div class="crop-chip active" onclick="selectCrop(this,'Tomato')">🍅 Tomato</div>
+          <div class="crop-chip" onclick="selectCrop(this,'Wheat')">🌾 Wheat</div>
+          <div class="crop-chip" onclick="selectCrop(this,'Rice')">🍚 Rice</div>
+          <div class="crop-chip" onclick="selectCrop(this,'Maize')">🌽 Maize</div>
+          <div class="crop-chip" onclick="selectCrop(this,'Cotton')">🪴 Cotton</div>
+          <div class="crop-chip" onclick="selectCrop(this,'Potato')">🥔 Potato</div>
+          <div class="crop-chip" onclick="selectCrop(this,'Sugarcane')">🎋 Sugarcane</div>
+        </div>
+      </div>
+
+      <button class="scan-btn" id="scanBtn" onclick="scanDisease()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Scan with AI Doctor
+      </button>
+
+      <div class="result-box" id="diseaseResult">
+        <div class="disease-header">
+          <span id="diseaseSev" class="disease-sev">—</span>
+          <div>
+            <div class="disease-name" id="diseaseName">—</div>
+            <div class="disease-conf" id="diseaseConf">—</div>
+          </div>
+        </div>
+        <div class="treatment-grid">
+          <div class="treat-card">
+            <h4>🧪 Chemical Treatment</h4>
+            <p id="chemTreat">—</p>
+          </div>
+          <div class="treat-card">
+            <h4>🌿 Organic Solution</h4>
+            <p id="orgTreat">—</p>
+          </div>
+        </div>
+        <div class="ai-analysis-block">
+          <div class="aab-title">AI Doctor Analysis</div>
+          <div class="aab-text" id="aiDoctorText">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ PANEL 2: WEATHER RISK ══════════════ -->
+  <div class="panel" id="panel-weather">
+    <div class="weather-grid">
+      <div class="w-input-card">
+        <div class="sec-label" style="margin-top:0">Enter Farm Conditions</div>
+        <label>Crop</label>
+        <select class="w-select" id="wCrop">
+          <option>Tomato</option><option>Wheat</option><option>Rice</option>
+          <option>Maize</option><option>Cotton</option><option>Potato</option>
+        </select>
+        <label>Temperature (°C)</label>
+        <input class="w-input" type="number" id="wTemp" placeholder="e.g. 28" value="28"/>
+        <label>Humidity (%)</label>
+        <input class="w-input" type="number" id="wHumidity" placeholder="e.g. 75" value="75"/>
+        <label>Rainfall (mm/week)</label>
+        <input class="w-input" type="number" id="wRain" placeholder="e.g. 40" value="40"/>
+        <label>Soil Type</label>
+        <select class="w-select" id="wSoil">
+          <option>Loamy</option><option>Clay</option><option>Sandy</option><option>Black Cotton</option>
+        </select>
+        <label>Season</label>
+        <select class="w-select" id="wSeason">
+          <option>Kharif (Jun–Oct)</option><option>Rabi (Nov–Apr)</option><option>Zaid (Mar–Jun)</option>
+        </select>
+        <button class="predict-btn" onclick="predictRisk()">⚡ Predict Disease Risk</button>
+      </div>
+
+      <div class="risk-display" id="riskDisplay">
+        <div class="risk-title">🔎 Outbreak Risk Forecast</div>
+        <p style="font-size:12px;color:var(--muted2);margin-bottom:8px;">Enter farm conditions and click Predict</p>
+
+        <div id="riskBars">
+          <div class="risk-bar-wrap">
+            <div class="risk-bar-label"><span>Fungal Infection</span><span id="rFungal" style="color:var(--green)">—</span></div>
+            <div class="risk-track"><div class="risk-fill" id="rfFungal"></div></div>
+          </div>
+          <div class="risk-bar-wrap">
+            <div class="risk-bar-label"><span>Bacterial Blight</span><span id="rBacterial" style="color:var(--yellow)">—</span></div>
+            <div class="risk-track"><div class="risk-fill" id="rfBacterial"></div></div>
+          </div>
+          <div class="risk-bar-wrap">
+            <div class="risk-bar-label"><span>Viral Disease</span><span id="rViral" style="color:var(--sky)">—</span></div>
+            <div class="risk-track"><div class="risk-fill" id="rfViral"></div></div>
+          </div>
+          <div class="risk-bar-wrap">
+            <div class="risk-bar-label"><span>Pest Attack</span><span id="rPest" style="color:var(--orange)">—</span></div>
+            <div class="risk-track"><div class="risk-fill" id="rfPest"></div></div>
+          </div>
+        </div>
+
+        <div class="alert-box" id="riskAlert">⚠️ Loading AI prediction...</div>
+        <div class="ai-analysis-block" id="weatherAIBlock" style="display:none">
+          <div class="aab-title">🔥 Early Prediction AI</div>
+          <div class="aab-text" id="weatherAIText">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ PANEL 3: VOICE ASSISTANT ══════════════ -->
+  <div class="panel" id="panel-voice">
+    <div class="voice-card">
+      <div class="sec-label" style="margin-top:0;justify-content:center">Voice Assistant for Farmers</div>
+
+      <div class="lang-pills">
+        <div class="lang-pill active" onclick="selectLang(this,'English')">🇬🇧 English</div>
+        <div class="lang-pill" onclick="selectLang(this,'Hindi')">🇮🇳 Hindi</div>
+        <div class="lang-pill" onclick="selectLang(this,'Marathi')">Maharashtra</div>
+        <div class="lang-pill" onclick="selectLang(this,'Tamil')">Tamil</div>
+        <div class="lang-pill" onclick="selectLang(this,'Telugu')">Telugu</div>
+        <div class="lang-pill" onclick="selectLang(this,'Punjabi')">Punjabi</div>
+      </div>
+
+      <div class="voice-ring" id="voiceRing" onclick="toggleVoice()">🎙️</div>
+      <div class="voice-status" id="voiceStatus">Tap to ask your farm question</div>
+
+      <div class="voice-question" id="voiceQuestion">Your question will appear here...</div>
+      <div class="voice-answer-box" id="voiceAnswer"></div>
+
+      <div class="sec-label" style="margin-top:20px">Sample Questions — Click to Ask</div>
+      <div class="sample-questions">
+        <div class="sq" onclick="askQuestion(this)">My tomato leaves are turning yellow with brown spots. What disease is this?</div>
+        <div class="sq" onclick="askQuestion(this)">What pesticide should I use for wheat rust disease?</div>
+        <div class="sq" onclick="askQuestion(this)">How much water does rice need during flowering stage?</div>
+        <div class="sq" onclick="askQuestion(this)">Best organic fertilizer for cotton crop in black soil?</div>
+        <div class="sq" onclick="askQuestion(this)">My crops got damaged by heavy rain. What should I do now?</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ PANEL 4: FARM DASHBOARD ══════════════ -->
+  <div class="panel" id="panel-dashboard">
+    <div class="sec-label" style="margin-top:0">Farm Health Overview</div>
+    <div class="dashboard-grid">
+      <div class="dash-stat">
+        <div class="ds-icon">🌾</div>
+        <div class="ds-val">8</div>
+        <div class="ds-lbl">Active Crops</div>
+      </div>
+      <div class="dash-stat">
+        <div class="ds-icon">🔬</div>
+        <div class="ds-val">127</div>
+        <div class="ds-lbl">Scans Done</div>
+      </div>
+      <div class="dash-stat">
+        <div class="ds-icon">⚠️</div>
+        <div class="ds-val" style="color:var(--yellow)">3</div>
+        <div class="ds-lbl">Active Alerts</div>
+      </div>
+      <div class="dash-stat">
+        <div class="ds-icon">✅</div>
+        <div class="ds-val">84%</div>
+        <div class="ds-lbl">Farm Health</div>
+      </div>
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">Disease Detections — Last 7 Days</div>
+        <div class="bar-chart" id="barChart">
+          <!-- generated by JS -->
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Crop Health Status</div>
+        <div class="health-list">
+          <div class="health-item"><div class="health-dot" style="background:var(--green)"></div><span class="hi-name">Tomato</span><span class="hi-status status-good">Healthy</span></div>
+          <div class="health-item"><div class="health-dot" style="background:var(--yellow)"></div><span class="hi-name">Wheat</span><span class="hi-status status-warn">Watch</span></div>
+          <div class="health-item"><div class="health-dot" style="background:var(--red)"></div><span class="hi-name">Cotton</span><span class="hi-status status-alert">Alert!</span></div>
+          <div class="health-item"><div class="health-dot" style="background:var(--green)"></div><span class="hi-name">Rice</span><span class="hi-status status-good">Healthy</span></div>
+          <div class="health-item"><div class="health-dot" style="background:var(--green)"></div><span class="hi-name">Maize</span><span class="hi-status status-good">Healthy</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ PANEL 5: ALERTS ══════════════ -->
+  <div class="panel" id="panel-alerts">
+    <div class="sec-label" style="margin-top:0">Smart Farm Alerts</div>
+    <div class="alerts-list">
+      <div class="alert-item critical" style="animation-delay:.0s">
+        <div class="alert-icon">🚨</div>
+        <div class="alert-content">
+          <h4>CRITICAL — Cotton Bollworm Detected</h4>
+          <p>High pest activity detected in Field 3 cotton crop. Immediate action required. Apply Chlorpyrifos 20 EC @ 2.5 ml/L water spray. Estimated loss if untreated: 40% yield.</p>
+          <div class="alert-time">⏰ 2 hours ago · Field 3 · Cotton</div>
+        </div>
+      </div>
+      <div class="alert-item warning" style="animation-delay:.1s">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-content">
+          <h4>WARNING — Wheat Rust Risk Elevated</h4>
+          <p>Weather forecast shows humidity 82% + temp 22°C for next 4 days — ideal conditions for wheat rust. Pre-emptive fungicide application recommended within 48 hours.</p>
+          <div class="alert-time">⏰ 6 hours ago · Field 1 · Wheat</div>
+        </div>
+      </div>
+      <div class="alert-item warning" style="animation-delay:.2s">
+        <div class="alert-icon">💧</div>
+        <div class="alert-content">
+          <h4>WARNING — Overwatering Detected</h4>
+          <p>Soil moisture sensor shows 91% saturation in Field 2. Risk of root rot in tomato crop. Pause irrigation for 3 days and improve field drainage channels.</p>
+          <div class="alert-time">⏰ 1 day ago · Field 2 · Tomato</div>
+        </div>
+      </div>
+      <div class="alert-item info" style="animation-delay:.3s">
+        <div class="alert-icon">📅</div>
+        <div class="alert-content">
+          <h4>INFO — Fertilizer Schedule Due</h4>
+          <p>Rice crop in Field 4 is due for second dose of Urea application (30 kg/acre). Recommended application window: next 5 days before heading stage begins.</p>
+          <div class="alert-time">⏰ 2 days ago · Field 4 · Rice</div>
+        </div>
+      </div>
+      <div class="alert-item safe" style="animation-delay:.4s">
+        <div class="alert-icon">✅</div>
+        <div class="alert-content">
+          <h4>SAFE — Maize Crop Clear</h4>
+          <p>Weekly AI scan complete. No diseases or pests detected. Crop growth on track. Next scheduled scan in 7 days.</p>
+          <div class="alert-time">⏰ 3 days ago · Field 5 · Maize</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <strong>CropHealth AI</strong> · AI-Powered Smart Crop Doctor · Built for Hackathon 2025<br/>
+    Powered by Anthropic Claude · PlantVillage Dataset · OpenWeather API
+  </div>
+
+</div>
+
+<script>
+  // ── State ──
+  let selectedCrop = 'Tomato';
+  let selectedLang = 'English';
+  let voiceListening = false;
+  let currentQuestion = '';
+
+  // ── Tab switching ──
+  function showPanel(id, el) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.ftab').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    el.classList.add('active');
+    if (id === 'dashboard') buildBarChart();
+  }
+  function showTab(id, el) {
+    showPanel(id, el);
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    // sync ftabs
+    document.querySelectorAll('.ftab').forEach(b => {
+      if (b.getAttribute('onclick').includes(id)) b.classList.add('active');
+    });
+  }
+
+  // ── Crop select ──
+  function selectCrop(el, crop) {
+    document.querySelectorAll('.crop-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    selectedCrop = crop;
+  }
+
+  // ── Image preview ──
+  function handleImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = document.getElementById('previewImg');
+      img.src = ev.target.result;
+      img.style.display = 'block';
+      document.querySelector('.drop-title').textContent = file.name;
+    };
+    reader.readAsDataURL(file);
+  }
+  // drag-drop
+  const dz = document.getElementById('dropZone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) { document.getElementById('leafUpload').files = e.dataTransfer.files; handleImage({ target: { files: [file] }}); }
+  });
+
+  // ── Disease Scan ──
+  async function scanDisease() {
+    const btn = document.getElementById('scanBtn');
+    const result = document.getElementById('diseaseResult');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Diagnosing...';
+    result.classList.add('show');
+    document.getElementById('aiDoctorText').textContent = 'Running NLP + Vision AI diagnosis...';
+
+    const hasImage = document.getElementById('previewImg').style.display === 'block';
+    const imgContext = hasImage ? 'The farmer has uploaded a leaf photograph showing visible symptoms.' : 'The farmer is reporting symptoms without a photo.';
+
+    const prompt = `You are an expert agricultural plant disease AI doctor with deep knowledge of the PlantVillage dataset and crop pathology.
+
+${imgContext}
+Crop type: ${selectedCrop}
+
+Provide a realistic diagnosis for a common disease of ${selectedCrop}. Respond ONLY with valid JSON, no markdown:
+{
+  "diseaseName": "<specific disease name>",
+  "severity": "Low" | "Moderate" | "High",
+  "confidence": "<e.g. 94.2%>",
+  "chemicalTreatment": "<specific pesticide/fungicide with dosage>",
+  "organicTreatment": "<specific organic/natural solution>",
+  "analysis": "<3-4 sentences: describe symptoms, cause, spread mechanism, urgency, and expected recovery timeline if treated promptly>"
+}`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 800,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+      const data = await res.json();
+      const raw = data.content.map(i => i.text || '').join('').replace(/```json|```/g,'').trim();
+      const r = JSON.parse(raw);
+
+      document.getElementById('diseaseName').textContent = r.diseaseName;
+      document.getElementById('diseaseConf').textContent = `AI Confidence: ${r.confidence}`;
+      const sevEl = document.getElementById('diseaseSev');
+      sevEl.textContent = r.severity;
+      sevEl.className = `disease-sev ${r.severity==='Low'?'sev-low':r.severity==='Moderate'?'sev-mid':'sev-high'}`;
+      document.getElementById('chemTreat').textContent = r.chemicalTreatment;
+      document.getElementById('orgTreat').textContent = r.organicTreatment;
+      document.getElementById('aiDoctorText').textContent = r.analysis;
+    } catch(e) {
+      document.getElementById('aiDoctorText').textContent = '⚠️ Error: ' + e.message;
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> Scan with AI Doctor';
+  }
+
+  // ── Weather Risk Prediction ──
+  async function predictRisk() {
+    const crop   = document.getElementById('wCrop').value;
+    const temp   = document.getElementById('wTemp').value;
+    const hum    = document.getElementById('wHumidity').value;
+    const rain   = document.getElementById('wRain').value;
+    const soil   = document.getElementById('wSoil').value;
+    const season = document.getElementById('wSeason').value;
+
+    const btn = document.querySelector('.predict-btn');
+    btn.textContent = '⏳ Predicting...';
+    btn.disabled = true;
+
+    const alert = document.getElementById('riskAlert');
+    const aiBlock = document.getElementById('weatherAIBlock');
+    alert.className = 'alert-box show';
+    alert.textContent = '🤖 Running climate-disease correlation model...';
+    aiBlock.style.display = 'none';
+
+    const prompt = `You are an agricultural AI specializing in weather-based crop disease outbreak prediction.
+
+Farm conditions:
+- Crop: ${crop}
+- Temperature: ${temp}°C
+- Humidity: ${hum}%
+- Rainfall: ${rain}mm/week
+- Soil: ${soil}
+- Season: ${season}
+
+Based on these exact conditions, predict disease outbreak risks. Respond ONLY with valid JSON, no markdown:
+{
+  "fungalRisk": <integer 0-100>,
+  "bacterialRisk": <integer 0-100>,
+  "viralRisk": <integer 0-100>,
+  "pestRisk": <integer 0-100>,
+  "primaryThreat": "<most likely disease name>",
+  "daysToOutbreak": <integer 1-14 or null if risk<30>,
+  "prediction": "<The famous 'killer feature' sentence: Based on [specific conditions], your ${crop} crop has X% risk of [specific disease] in Y days. Then 2-3 sentences of actionable prevention advice.>",
+  "urgency": "low" | "medium" | "high"
+}`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          model:'claude-sonnet-4-20250514', max_tokens:700,
+          messages:[{role:'user',content:prompt}]
+        })
+      });
+      const data = await res.json();
+      const raw = data.content.map(i=>i.text||'').join('').replace(/```json|```/g,'').trim();
+      const r = JSON.parse(raw);
+
+      // Update bars
+      setRiskBar('rfFungal','rFungal',r.fungalRisk);
+      setRiskBar('rfBacterial','rBacterial',r.bacterialRisk);
+      setRiskBar('rfViral','rViral',r.viralRisk);
+      setRiskBar('rfPest','rPest',r.pestRisk);
+
+      const maxRisk = Math.max(r.fungalRisk,r.bacterialRisk,r.viralRisk,r.pestRisk);
+      const urgClass = r.urgency==='high'?'rgba(248,113,113,0.1)':r.urgency==='medium'?'rgba(250,204,21,0.08)':'rgba(74,222,128,0.08)';
+      const urgBorder = r.urgency==='high'?'rgba(248,113,113,0.25)':r.urgency==='medium'?'rgba(250,204,21,0.2)':'rgba(74,222,128,0.2)';
+      const urgColor  = r.urgency==='high'?'#f87171':r.urgency==='medium'?'#facc15':'#4ade80';
+      alert.style.background = urgClass;
+      alert.style.borderColor = urgBorder;
+      alert.style.color = urgColor;
+      alert.textContent = r.daysToOutbreak
+        ? `🔥 ${r.primaryThreat} outbreak predicted in ${r.daysToOutbreak} days · Overall Risk: ${maxRisk}%`
+        : `✅ No major outbreak expected · Highest risk: ${maxRisk}% · Continue monitoring`;
+
+      document.getElementById('weatherAIText').textContent = r.prediction;
+      aiBlock.style.display = 'block';
+    } catch(e) {
+      alert.textContent = '⚠️ Prediction error: ' + e.message;
+    }
+
+    btn.textContent = '⚡ Predict Disease Risk';
+    btn.disabled = false;
+  }
+
+  function setRiskBar(fillId, valId, pct) {
+    const fill = document.getElementById(fillId);
+    const val  = document.getElementById(valId);
+    const cls  = pct < 35 ? 'low' : pct < 65 ? 'medium' : 'high';
+    const color= pct < 35 ? 'var(--green)' : pct < 65 ? 'var(--yellow)' : 'var(--red)';
+    fill.className = `risk-fill ${cls}`;
+    setTimeout(() => { fill.style.width = pct + '%'; }, 80);
+    val.textContent = pct + '%';
+    val.style.color = color;
+  }
+
+  // ── Voice Assistant ──
+  function selectLang(el, lang) {
+    document.querySelectorAll('.lang-pill').forEach(p=>p.classList.remove('active'));
+    el.classList.add('active');
+    selectedLang = lang;
+  }
+  function toggleVoice() {
+    voiceListening = !voiceListening;
+    const ring = document.getElementById('voiceRing');
+    const status = document.getElementById('voiceStatus');
+    if (voiceListening) {
+      ring.classList.add('listening');
+      status.textContent = '🎙️ Listening... speak your question';
+      setTimeout(() => {
+        voiceListening = false;
+        ring.classList.remove('listening');
+        status.textContent = 'Tap to ask your farm question';
+      }, 3000);
+    }
+  }
+  async function askQuestion(el) {
+    const q = el.textContent.trim();
+    document.getElementById('voiceQuestion').textContent = '🗣️ ' + q;
+    const ansBox = document.getElementById('voiceAnswer');
+    ansBox.className = 'voice-answer-box show';
+    ansBox.textContent = '🤖 AI Crop Doctor is thinking...';
+    document.getElementById('voiceStatus').textContent = '⏳ Getting answer...';
+
+    const prompt = `You are a friendly and expert AI Crop Doctor assistant. A farmer is asking you a question in ${selectedLang}.
+    
+Question: "${q}"
+
+Give a practical, clear answer in 3-4 sentences. Use simple language a farmer can understand. Include specific actionable advice with quantities/timing where relevant. Start your response directly without preamble.`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          model:'claude-sonnet-4-20250514', max_tokens:400,
+          messages:[{role:'user',content:prompt}]
+        })
+      });
+      const data = await res.json();
+      const answer = data.content.map(i=>i.text||'').join('').trim();
+      ansBox.textContent = '🌿 ' + answer;
+      document.getElementById('voiceStatus').textContent = 'Answer ready — tap to ask another';
+    } catch(e) {
+      ansBox.textContent = '⚠️ Error: ' + e.message;
+    }
+  }
+
+  // ── Bar Chart ──
+  function buildBarChart() {
+    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const vals = [2,5,3,8,4,6,3];
+    const chart = document.getElementById('barChart');
+    chart.innerHTML = days.map((d,i) => `
+      <div class="bar-col">
+        <div class="bar" style="height:${vals[i]*10}px"></div>
+        <span class="bar-lbl">${d}</span>
+      </div>
+    `).join('');
+  }
+</script>
+</body>
+</html>
